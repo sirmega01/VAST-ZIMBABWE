@@ -6,17 +6,16 @@
 <title>VAST - Zimbabwe</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
-body{background:#1a004d;display:flex;justify-content:center;min-height:100vh;overflow-x:hidden}
-.phone{width:100%;max-width:420px;background:linear-gradient(180deg,#2b00a8,#4b00e0,#6a00ff);min-height:100vh;padding:28px 16px 20px;position:relative;overflow:hidden}
-.logo-img{width:280px;height:100px;object-fit:cover;object-position:center 48%;display:block;margin:0 auto;mix-blend-mode:screen}
-.logo-wrap{text-align:center;margin:6px 0 20px}
-.logo-wrap p{color:#fff;letter-spacing:10px;font-size:13px;margin-top:6px;font-weight:bold;padding-left:10px}
-.logo-text{font-size:62px;font-weight:900;letter-spacing:-2px;color:#fff;line-height:1;display:none}
-.logo-text span{position:relative}
-.logo-text span::after{content:'▶';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;color:#4b00e0}
-#splash{position:absolute;inset:0;background:linear-gradient(180deg,#2b00a8,#4b00e0,#6a00ff);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;text-align:center;padding:20px;transition:opacity .6s ease, visibility .6s}
+body{background:#4b00e0;display:flex;justify-content:center;min-height:100vh;overflow-x:hidden}
+.phone{width:100%;max-width:420px;background:#4b00e0;min-height:100vh;padding:28px 16px 20px;position:relative;overflow:hidden}
+/* EXACT LOGO - SVG, NO PHOTO, NO BOX */
+.logo-wrap{text-align:center;margin:10px 0 22px}
+.logo-svg{width:280px;height:auto;display:block;margin:0 auto;overflow:visible}
+.logo-wrap p{color:#fff;letter-spacing:12px;font-size:14px;margin-top:2px;font-weight:bold;padding-left:12px}
+#splash{position:absolute;inset:0;background:#4b00e0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;text-align:center;padding:20px;transition:opacity .6s ease, visibility .6s}
 #splash.hide{opacity:0;visibility:hidden}
-#splash .splash-logo-img{width:340px;height:130px;object-fit:cover;object-position:center 48%;mix-blend-mode:screen;animation:logoPop 1s ease forwards}
+.splash-logo-wrap{animation:logoPop 1s ease forwards}
+.splash-logo-wrap .logo-svg{width:340px}
 @keyframes logoPop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
 .splash-tag{color:#e9dcff;margin-top:18px;font-size:16px;animation:fadeUp 1s .8s ease both;font-weight:bold}
 .splash-welcome{color:#fff;margin-top:8px;font-size:22px;font-weight:bold;animation:fadeUp 1s 1s ease both}
@@ -35,15 +34,12 @@ body{background:#1a004d;display:flex;justify-content:center;min-height:100vh;ove
 .input input::placeholder{color:#999}
 .btn{width:100%;background:linear-gradient(180deg,#7b2ff7,#4b00c8);color:#fff;border:0;padding:16px;border-radius:12px;font-size:18px;font-weight:bold;cursor:pointer;margin-top:4px}
 .btn:active{transform:scale(.98)}
-.btn-small{width:auto;padding:10px 14px;font-size:13px;border-radius:10px;white-space:nowrap}
-.btn-green{background:linear-gradient(180deg,#00c853,#009624)}
 .divider{display:flex;align-items:center;gap:12px;color:#777;margin:18px 0}
 .divider::before,.divider::after{content:'';flex:1;height:1px;background:#ddd}
 .social{width:100%;border:0;padding:14px;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer;display:flex;justify-content:center;gap:10px;align-items:center;margin-bottom:10px;color:#fff}
 .social:active{transform:scale(.98)}
 .google-btn{background:linear-gradient(180deg,#8b2ff7,#4b00c8);color:#fff;box-shadow:0 8px 20px rgba(123,47,247,.35)}
 .google-icon{width:24px;height:24px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#4285F4}
-.google-icon b:nth-child(1){color:#4285F4}
 .facebook-btn{background:#1877F2}
 .fb-icon{width:24px;height:24px;background:#fff;color:#1877F2;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
 .insta-btn{background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)}
@@ -69,8 +65,16 @@ body{background:#1a004d;display:flex;justify-content:center;min-height:100vh;ove
 <body>
 <div class="phone">
 <div id="splash" onclick="hideSplash()">
-  <img src="logo.jpeg" alt="" class="splash-logo-img" onerror="tryNextLogo(this)">
-  <div class="logo-text" id="splashFallback"><span>V</span>AST</div>
+  <div class="splash-logo-wrap">
+    <svg class="logo-svg" viewBox="0 0 300 95" xmlns="http://www.w3.org/2000/svg">
+      <!-- V - thick white V -->
+      <path d="M8 12 L52 84 L96 12" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Play triangle cut-out inside V - same as background -->
+      <polygon points="42,36 42,62 66,49" fill="#4b00e0"/>
+      <!-- AST -->
+      <text x="102" y="72" font-family="Arial Black, Arial, sans-serif" font-size="72" font-weight="900" fill="#ffffff" letter-spacing="-1">AST</text>
+    </svg>
+  </div>
   <div class="splash-tag">Create • Watch • Earn</div>
   <div class="splash-welcome">Welcome to VAST</div>
   <div class="loader"><div class="loader-bar"></div></div>
@@ -79,8 +83,11 @@ body{background:#1a004d;display:flex;justify-content:center;min-height:100vh;ove
 
 <div id="login">
   <div class="logo-wrap">
-    <img src="logo.jpeg" alt="" class="logo-img" onerror="tryNextLogo(this)">
-    <div class="logo-text logo-fallback" style="display:none"><span>V</span>AST</div>
+    <svg class="logo-svg" viewBox="0 0 300 95" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 12 L52 84 L96 12" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="42,36 42,62 66,49" fill="#4b00e0"/>
+      <text x="102" y="72" font-family="Arial Black, Arial, sans-serif" font-size="72" font-weight="900" fill="#ffffff" letter-spacing="-1">AST</text>
+    </svg>
     <p>ZIMBABWE</p>
   </div>
   <div class="card">
@@ -100,7 +107,14 @@ body{background:#1a004d;display:flex;justify-content:center;min-height:100vh;ove
 </div>
 
 <div id="signup" class="hidden">
-  <div class="logo-wrap"><img src="logo.jpeg" alt="" class="logo-img" onerror="tryNextLogo(this)"><div class="logo-text logo-fallback" style="display:none"><span>V</span>AST</div></div>
+  <div class="logo-wrap">
+    <svg class="logo-svg" viewBox="0 0 300 95" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 12 L52 84 L96 12" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="42,36 42,62 66,49" fill="#4b00e0"/>
+      <text x="102" y="72" font-family="Arial Black, Arial, sans-serif" font-size="72" font-weight="900" fill="#ffffff" letter-spacing="-1">AST</text>
+    </svg>
+    <p>ZIMBABWE</p>
+  </div>
   <div class="card">
     <h2>Create Account</h2>
     <p class="sub">Join VAST</p>
@@ -112,7 +126,7 @@ body{background:#1a004d;display:flex;justify-content:center;min-height:100vh;ove
     <div id="verifyBox" class="verify-box hidden">
       <p>📱 We sent a 6-digit code to your phone. Enter it below:</p>
       <div class="input" style="margin-bottom:8px"><span>🔢</span><input id="verifyCode" placeholder="Enter 6-digit code" maxlength="6" inputmode="numeric"></div>
-      <button class="btn btn-small" onclick="verifyPhoneCode()">Verify Code</button>
+      <button class="btn" style="padding:10px;font-size:13px" onclick="verifyPhoneCode()">Verify Code</button>
       <span id="verifyStatus" style="font-size:13px;font-weight:bold;margin-left:8px"></span>
       <div id="codeSentMsg" class="code-sent"></div>
     </div>
@@ -128,7 +142,14 @@ body{background:#1a004d;display:flex;justify-content:center;min-height:100vh;ove
 </div>
 
 <div id="checkGmail" class="hidden">
-  <div class="logo-wrap"><img src="logo.jpeg" alt="" class="logo-img" onerror="tryNextLogo(this)"><div class="logo-text logo-fallback" style="display:none"><span>V</span>AST</div></div>
+  <div class="logo-wrap">
+    <svg class="logo-svg" viewBox="0 0 300 95" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 12 L52 84 L96 12" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="42,36 42,62 66,49" fill="#4b00e0"/>
+      <text x="102" y="72" font-family="Arial Black, Arial, sans-serif" font-size="72" font-weight="900" fill="#ffffff" letter-spacing="-1">AST</text>
+    </svg>
+    <p>ZIMBABWE</p>
+  </div>
   <div class="card" style="text-align:center">
     <h2>Check your Gmail 📧</h2>
     <p style="margin:12px 0">We sent a confirmation link to <b id="confirmEmailText">your Gmail</b> from <b>VAST</b>. Open Gmail, tap the link, then come back here.</p>
@@ -138,7 +159,14 @@ body{background:#1a004d;display:flex;justify-content:center;min-height:100vh;ove
 </div>
 
 <div id="created" class="hidden">
-  <div class="logo-wrap"><img src="logo.jpeg" alt="" class="logo-img" onerror="tryNextLogo(this)"><div class="logo-text logo-fallback" style="display:none"><span>V</span>AST</div></div>
+  <div class="logo-wrap">
+    <svg class="logo-svg" viewBox="0 0 300 95" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 12 L52 84 L96 12" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="42,36 42,62 66,49" fill="#4b00e0"/>
+      <text x="102" y="72" font-family="Arial Black, Arial, sans-serif" font-size="72" font-weight="900" fill="#ffffff" letter-spacing="-1">AST</text>
+    </svg>
+    <p>ZIMBABWE</p>
+  </div>
   <div class="card">
     <div class="check">✓</div>
     <h2 class="center">Account Created!</h2>
@@ -163,18 +191,6 @@ body{background:#1a004d;display:flex;justify-content:center;min-height:100vh;ove
 </div>
 <script>
 let phoneVerified=false; let sentCode='';
-function tryNextLogo(img){
-  let names=['logo.jpeg','logo.jpg','logo.png','logo.JPG','Logo.jpeg'];
-  let cur=img.getAttribute('src');
-  let idx=names.indexOf(cur);
-  if(idx < names.length-1){ img.src=names[idx+1]; }
-  else{
-    img.style.display='none';
-    let fb=img.parentElement.querySelector('.logo-fallback') || document.getElementById('splashFallback');
-    if(fb) fb.style.display='block';
-    if(img.classList.contains('splash-logo-img')){ document.getElementById('splashFallback').style.display='block'; }
-  }
-}
 function hideSplash(){ let s=document.getElementById('splash'); if(s.classList.contains('hide')) return; s.classList.add('hide'); if(navigator.vibrate) navigator.vibrate([60,40,60]); }
 setTimeout(hideSplash,2800);
 function go(id){ ['login','signup','checkGmail','created'].forEach(s=>document.getElementById(s).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); window.scrollTo(0,0); }
