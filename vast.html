@@ -9,7 +9,7 @@
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 body{background:#4b00e0;display:flex;justify-content:center;min-height:100vh;overflow-x:hidden}
-.phone{width:100%;max-width:420px;background:#4b00e0;min-height:100vh;padding:0 0 70px;position:relative;overflow:hidden}
+.phone{width:100%;max-width:420px;background:#4b00e0;min-height:100vh;padding:0 0 20px;position:relative;overflow:hidden}
 .logo-wrap{text-align:center;margin:10px 0 22px;padding:28px 16px 0}
 .logo-svg{width:280px;height:auto;display:block;margin:0 auto;overflow:visible}
 .logo-wrap p{color:#fff;letter-spacing:12px;font-size:14px;margin-top:2px;font-weight:bold;padding-left:12px}
@@ -53,7 +53,7 @@ body{background:#4b00e0;display:flex;justify-content:center;min-height:100vh;ove
 .link{text-align:center;margin-top:18px;color:#333}
 .link a{color:#7b2ff7;font-weight:bold;cursor:pointer;text-decoration:none}
 .forgot{text-align:right;color:#7b2ff7;font-weight:bold;margin:-2px 0 14px;cursor:pointer}
-.hidden{display:none}
+.hidden{display:none !important}
 .check{width:72px;height:72px;background:#7b2ff7;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:36px;margin:0 auto 16px;box-shadow:0 0 0 10px #e9dcff}
 .center{text-align:center}
 .msg{background:#f1ebff;padding:14px;border-radius:12px;text-align:left;margin:16px 0;line-height:1.5}
@@ -97,6 +97,7 @@ body{background:#4b00e0;display:flex;justify-content:center;min-height:100vh;ove
 .profile-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:6px 12px}
 .grid-item{height:120px;border-radius:12px;display:flex;align-items:flex-end;padding:8px;color:#fff;font-weight:bold;font-size:12px;cursor:pointer}
 .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:#fff;display:flex;justify-content:space-around;padding:10px 0 14px;border-top:1px solid #eee;z-index:90}
+.bottom-nav.hidden{display:none !important}
 .bottom-nav button{background:none;border:0;font-size:22px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:#888}
 .bottom-nav button.active{color:#4b00c8}
 .bottom-nav button small{font-size:10px;font-weight:bold}
@@ -171,17 +172,17 @@ body{background:#4b00e0;display:flex;justify-content:center;min-height:100vh;ove
   <h3 style="color:#fff;padding:6px 16px">My Videos</h3><div class="profile-grid" id="profileGrid"></div>
   <div class="card" style="margin:12px"><h3>Shareholders</h3><div class="share-row"><span>• Mai Shaun</span><b>30%</b></div><div class="share-row"><span>• Sir / Mudzidzisi</span><b>61.6%</b></div><div class="share-row"><span>• Melusi</span><b>6.28%</b></div><div class="share-row"><span>• Tanatswa</span><b>0.63%</b></div><div class="share-row"><span>• Beyonce</span><b>0.50%</b></div><div class="total"><span>Total</span><span>100%</span></div></div>
 </div>
-<div id="bottomNav" class="bottom-nav hidden"><button id="navHome" class="active" onclick="goHome()">🏠<small>Home</small></button><button onclick="go('upload');setNav(this)">🔍<small>Search</small></button><button onclick="go('upload');setNav(this)"><span class="plus">+</span></button><button onclick="alert('Wallet: $12.50 earned. Cashout coming soon!')">💰<small>Wallet</small></button><button id="navProfile" onclick="go('profile');setNav(this)">👤<small>Profile</small></button></div>
+<div id="bottomNav" class="bottom-nav hidden" style="display:none !important"><button id="navHome" class="active" onclick="goHome()">🏠<small>Home</small></button><button onclick="go('upload');setNav(this)">🔍<small>Search</small></button><button onclick="go('upload');setNav(this)"><span class="plus">+</span></button><button onclick="alert('Wallet: $12.50 earned. Cashout coming soon!')">💰<small>Wallet</small></button><button id="navProfile" onclick="go('profile');setNav(this)">👤<small>Profile</small></button></div>
 </div>
 <script>
 const firebaseConfig = {
-  apiKey: "AIzaSyDdbX9eO4dRzdZTQ8PR-aQ6GReIydZxNEI",
+  apiKey: "AIzaSyD6bX9sO4dRr6zTQ8PR-aQ6GReIydZxNEI",
   authDomain: "vast-6e570.firebaseapp.com",
   projectId: "vast-6e570",
   storageBucket: "vast-6e570.firebasestorage.app",
-  messagingSenderId: "6851696960311",
-  appId: "1:6851696960311:web:fdbdc6d6da35885f1d9fce2",
-  measurementId: "G-XXXXXXXXXX"
+  messagingSenderId: "655169690311",
+  appId: "1:655169690311:web:fdbdb6d6da3585f1d9fce2",
+  measurementId: "G-K87J5D99Q0"
 };
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
@@ -193,7 +194,7 @@ let posts=[
 ];
 function hideSplash(){ let s=document.getElementById('splash'); if(s.classList.contains('hide')) return; s.classList.add('hide'); if(navigator.vibrate) navigator.vibrate([60,40,60]); }
 setTimeout(hideSplash,2800);
-function go(id){ ['login','signup','checkGmail','created','home','upload','profile'].forEach(s=>{let e=document.getElementById(s); if(e) e.classList.add('hidden')}); document.getElementById(id).classList.remove('hidden'); document.getElementById('bottomNav').classList.toggle('hidden', !['home','upload','profile'].includes(id)); window.scrollTo(0,0); if(id==='home') renderFeed(); if(id==='profile') renderProfile(); }
+function go(id){ ['login','signup','checkGmail','created','home','upload','profile'].forEach(s=>{let e=document.getElementById(s); if(e) e.classList.add('hidden')}); document.getElementById(id).classList.remove('hidden'); let nav=document.getElementById('bottomNav'); if(['home','upload','profile'].includes(id)){ nav.classList.remove('hidden'); nav.style.display='flex'; } else { nav.classList.add('hidden'); nav.style.display='none'; } window.scrollTo(0,0); if(id==='home') renderFeed(); if(id==='profile') renderProfile(); }
 function setNav(btn){ document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
 function goHome(){ go('home'); document.getElementById('navHome').classList.add('active'); }
 function toggle(id){ let e=document.getElementById(id); e.type=e.type==='password'?'text':'password'; }
@@ -322,7 +323,7 @@ function renderProfile(){
 }
 function editProfile(){ let n=prompt('New name:',currentUser?currentUser.name:''); if(n){ currentUser.name=n; setCurrentUser(n,currentUser.username,currentUser.email); renderProfile(); alert('✅ Profile updated'); } }
 function shareProfile(){ alert('🔗 Profile link copied: https://sirmega01.github.io/VAST-ZIMBABWE/vast.html @'+(currentUser?currentUser.username:'vast')); }
-function logout(){ if(confirm('Log out of VAST?')){ auth.signOut(); currentUser=null; localStorage.removeItem('vast_current'); go('login'); document.getElementById('bottomNav').classList.add('hidden'); } }
+function logout(){ if(confirm('Log out of VAST?')){ auth.signOut(); currentUser=null; localStorage.removeItem('vast_current'); go('login'); document.getElementById('bottomNav').classList.add('hidden'); document.getElementById('bottomNav').style.display='none'; } }
 auth.onAuthStateChanged((user)=>{ if(user){ let name=user.displayName||user.email.split('@')[0]; let username=(user.email||name).split('@')[0].toLowerCase().replace(/[^a-z0-9]/g,''); setCurrentUser(name,username,user.email||''); } });
 renderFeed();
 try{ let saved=JSON.parse(localStorage.getItem('vast_current')||'null'); if(saved){ currentUser=saved; updateProfileUI(); } }catch(e){}
