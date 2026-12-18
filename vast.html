@@ -6,34 +6,31 @@
 <title>VAST - Zimbabwe</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
-body{background:#1a004d;display:flex;justify-content:center;min-height:100vh;overflow-x:hidden}
-.phone{width:100%;max-width:420px;background:linear-gradient(180deg,#2b00a8,#4b00e0,#6a00ff);min-height:100vh;padding:28px 16px 20px;position:relative;overflow:hidden}
-
-/* MAIN LOGO IMAGE - YOUR EXACT LOGO */
-.logo-img{width:100%;max-width:280px;display:block;margin:0 auto;filter:drop-shadow(0 10px 25px rgba(0,0,0,.4))}
-.logo-wrap{text-align:center;margin:10px 0 22px}
-.logo-wrap p{color:#fff;letter-spacing:10px;font-size:13px;margin-top:2px;opacity:.95;padding-left:10px}
-
-/* ===== SPLASH - USES YOUR LOGO FULL ===== */
-#splash{position:absolute;inset:0;background:#2b00a8;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;text-align:center;padding:20px;transition:opacity .6s ease, visibility .6s}
+body{background:#ffffff;display:flex;justify-content:center;min-height:100vh;overflow-x:hidden}
+.phone{width:100%;max-width:420px;background:#ffffff;min-height:100vh;padding:28px 16px 20px;position:relative;overflow:hidden}
+.logo-img{width:260px;height:95px;object-fit:cover;object-position:center 48%;display:block;margin:0 auto}
+.logo-wrap{text-align:center;margin:6px 0 20px}
+.logo-wrap p{color:#4b00c8;letter-spacing:10px;font-size:13px;margin-top:2px;font-weight:bold;padding-left:10px}
+#splash{position:absolute;inset:0;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;text-align:center;padding:20px;transition:opacity .6s ease, visibility .6s}
 #splash.hide{opacity:0;visibility:hidden}
-#splash .splash-logo-img{width:92%;max-width:360px;animation:logoPop 1s ease forwards;filter:drop-shadow(0 0 30px rgba(255,255,255,.35))}
+#splash .splash-logo-img{width:340px;height:130px;object-fit:cover;object-position:center 48%;animation:logoPop 1s ease forwards}
 @keyframes logoPop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
-.splash-tag{color:#e9dcff;margin-top:18px;font-size:16px;animation:fadeUp 1s .8s ease both}
-.splash-welcome{color:#fff;font-size:22px;font-weight:bold;margin-top:8px;animation:fadeUp 1s 1s ease both}
+.splash-tag{color:#7b2ff7;margin-top:18px;font-size:16px;animation:fadeUp 1s .8s ease both;font-weight:bold}
+.splash-welcome{color:#111;margin-top:8px;font-size:22px;font-weight:bold;animation:fadeUp 1s 1s ease both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-.loader{width:200px;height:6px;background:rgba(255,255,255,.25);border-radius:99px;margin-top:26px;overflow:hidden}
-.loader-bar{height:100%;width:0%;background:#fff;border-radius:99px;box-shadow:0 0 12px #fff;animation:load 2.4s .3s ease forwards}
+.loader{width:200px;height:6px;background:#e9dcff;border-radius:99px;margin-top:26px;overflow:hidden}
+.loader-bar{height:100%;width:0%;background:#7b2ff7;border-radius:99px;animation:load 2.4s .3s ease forwards}
 @keyframes load{to{width:100%}}
-.splash-small{color:rgba(255,255,255,.7);font-size:12px;margin-top:16px}
-.sound-btn{margin-top:14px;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);padding:8px 16px;border-radius:99px;font-size:13px;cursor:pointer}
-
-.card{background:#fff;border-radius:28px;padding:28px 20px;box-shadow:0 20px 40px rgba(0,0,0,.3)}
+.splash-small{color:#888;font-size:12px;margin-top:16px}
+.sound-btn{margin-top:14px;background:#f3f3f7;color:#333;border:1px solid #ddd;padding:8px 16px;border-radius:99px;font-size:13px;cursor:pointer}
+.card{background:#fff;border-radius:28px;padding:28px 20px;box-shadow:0 10px 30px rgba(0,0,0,.08);border:1px solid #eee}
 .card h2{font-size:34px;color:#0f0a2e}
 .card .sub{color:#6b6b7a;margin:6px 0 22px}
-.input{display:flex;align-items:center;gap:10px;background:#f3f3f7;border-radius:12px;padding:14px 12px;margin-bottom:12px}
+.input{display:flex;align-items:center;gap:10px;background:#ffffff;border:1.5px solid #e2e2e8;border-radius:12px;padding:14px 12px;margin-bottom:12px}
+.input:focus-within{border-color:#7b2ff7;box-shadow:0 0 0 3px #e9dcff}
 .input span{font-size:18px}
-.input input{border:0;outline:0;background:transparent;width:100%;font-size:16px}
+.input input{border:0;outline:0;background:#ffffff;width:100%;font-size:16px;color:#000}
+.input input::placeholder{color:#999}
 .btn{width:100%;background:linear-gradient(180deg,#7b2ff7,#4b00c8);color:#fff;border:0;padding:16px;border-radius:12px;font-size:18px;font-weight:bold;cursor:pointer;margin-top:4px}
 .btn:active{transform:scale(.98)}
 .divider{display:flex;align-items:center;gap:12px;color:#777;margin:18px 0}
@@ -56,20 +53,16 @@ small{color:#888}
 </head>
 <body>
 <div class="phone">
-
-<!-- SPLASH -->
 <div id="splash" onclick="tapSplash()">
-  <img src="logo.png" alt="VAST" class="splash-logo-img">
+  <img src="logo.jpeg" alt="VAST" class="splash-logo-img">
   <div class="splash-tag">Create • Watch • Earn</div>
   <div class="splash-welcome">Welcome to VAST</div>
   <div class="loader"><div class="loader-bar"></div></div>
   <button class="sound-btn" id="soundBtn" onclick="event.stopPropagation(); enableSound()">🔊 Tap for Sound</button>
   <div class="splash-small">Tap anywhere to skip • Loading...</div>
 </div>
-
-<!-- LOGIN -->
 <div id="login">
-  <div class="logo-wrap"><img src="logo.png" alt="VAST" class="logo-img"><p>ZIMBABWE</p></div>
+  <div class="logo-wrap"><img src="logo.jpeg" alt="VAST" class="logo-img"><p>ZIMBABWE</p></div>
   <div class="card">
     <h2>Welcome back</h2>
     <p class="sub">Log in to VAST</p>
@@ -84,10 +77,8 @@ small{color:#888}
     <p class="center" style="margin-top:12px"><small id="loginHint"></small></p>
   </div>
 </div>
-
-<!-- SIGN UP -->
 <div id="signup" class="hidden">
-  <div class="logo-wrap"><img src="logo.png" alt="VAST" class="logo-img"></div>
+  <div class="logo-wrap"><img src="logo.jpeg" alt="VAST" class="logo-img"></div>
   <div class="card">
     <h2>Create Account</h2>
     <p class="sub">Join VAST</p>
@@ -103,10 +94,8 @@ small{color:#888}
     <p class="link">Already have an account? <a onclick="go('login')">Log In</a></p>
   </div>
 </div>
-
-<!-- CHECK GMAIL -->
 <div id="checkGmail" class="hidden">
-  <div class="logo-wrap"><img src="logo.png" alt="VAST" class="logo-img"></div>
+  <div class="logo-wrap"><img src="logo.jpeg" alt="VAST" class="logo-img"></div>
   <div class="card" style="text-align:center">
     <h2>Check your Gmail 📧</h2>
     <p style="margin:12px 0">We sent a confirmation link to <b id="confirmEmailText">your Gmail</b> from <b>VAST</b>. Open Gmail, tap the link, then come back here.</p>
@@ -115,10 +104,8 @@ small{color:#888}
     <p class="link"><a onclick="go('login')">Back to Login</a></p>
   </div>
 </div>
-
-<!-- ACCOUNT CREATED -->
 <div id="created" class="hidden">
-  <div class="logo-wrap"><img src="logo.png" alt="VAST" class="logo-img"></div>
+  <div class="logo-wrap"><img src="logo.jpeg" alt="VAST" class="logo-img"></div>
   <div class="card">
     <div class="check">✓</div>
     <h2 class="center">Account Created!</h2>
@@ -141,7 +128,6 @@ small{color:#888}
     <p class="center" style="margin-top:10px"><small>Shareholder screen is for your team only. Hide it for normal users later.</small></p>
   </div>
 </div>
-
 </div>
 <script>
 let soundOn=false; let audioCtx=null;
