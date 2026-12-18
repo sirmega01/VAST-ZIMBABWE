@@ -134,9 +134,10 @@ body{background:#4b00e0;display:flex;justify-content:center;min-height:100vh;ove
     <div class="input"><span>👤</span><input id="fullName" placeholder="Full Name"></div>
     <div class="input"><span>@</span><input id="username" placeholder="Username - @username"></div>
     <div class="input"><span>✉️</span><input id="email" placeholder="Email"></div>
-    <div class="input"><span>📱</span><input value="+263" style="width:55px"><input id="phone" placeholder="Phone Number"></div>
-    <button class="btn" style="margin-bottom:12px;background:linear-gradient(180deg,#00c853,#009624)" onclick="sendPhoneCode()">📩 Send Verification Code</button>
-    <div id="verifyBox" class="verify-box hidden"><p>📱 We sent a 6-digit code to your phone. Enter it below:</p><div class="input" style="margin-bottom:8px"><span>🔢</span><input id="verifyCode" placeholder="Enter 6-digit code" maxlength="6" inputmode="numeric"></div><button class="btn" style="padding:10px;font-size:13px" onclick="verifyPhoneCode()">Verify Code</button><span id="verifyStatus" style="font-size:13px;font-weight:bold;margin-left:8px"></span><div id="codeSentMsg" class="code-sent"></div></div>
+    <div class="input"><span>📱</span><input value="+263" style="width:55px"><input id="phone" placeholder="e.g. 786661982 - NO 0 at start"></div>
+    <button class="btn" style="margin-bottom:12px;background:linear-gradient(180deg,#00c853,#009624)" onclick="sendPhoneCode()">📩 Send Verification Code (Real SMS)</button>
+    <div id="recaptcha-container"></div>
+    <div id="verifyBox" class="verify-box hidden"><p>📱 We sent a 6-digit code to your phone via Firebase. Enter it below:</p><div class="input" style="margin-bottom:8px"><span>🔢</span><input id="verifyCode" placeholder="Enter 6-digit code from SMS" maxlength="6" inputmode="numeric"></div><button class="btn" style="padding:10px;font-size:13px" onclick="verifyPhoneCode()">Verify Code</button><span id="verifyStatus" style="font-size:13px;font-weight:bold;margin-left:8px"></span><div id="codeSentMsg" class="code-sent"></div></div>
     <div class="input"><span>🔒</span><input id="pass" type="password" placeholder="Password"><span onclick="toggle('pass')" style="cursor:pointer">👁️</span></div>
     <div class="input"><span>🔒</span><input id="pass2" type="password" placeholder="Confirm Password"><span onclick="toggle('pass2')" style="cursor:pointer">👁️</span></div>
     <button class="btn" onclick="doSignup()">Sign Up</button>
@@ -173,7 +174,6 @@ body{background:#4b00e0;display:flex;justify-content:center;min-height:100vh;ove
 <div id="bottomNav" class="bottom-nav hidden"><button id="navHome" class="active" onclick="goHome()">🏠<small>Home</small></button><button onclick="go('upload');setNav(this)">🔍<small>Search</small></button><button onclick="go('upload');setNav(this)"><span class="plus">+</span></button><button onclick="alert('Wallet: $12.50 earned. Cashout coming soon!')">💰<small>Wallet</small></button><button id="navProfile" onclick="go('profile');setNav(this)">👤<small>Profile</small></button></div>
 </div>
 <script>
-// REAL FIREBASE CONFIG - FROM YOUR PHOTO
 const firebaseConfig = {
   apiKey: "AIzaSyDdbX9eO4dRzdZTQ8PR-aQ6GReIydZxNEI",
   authDomain: "vast-6e570.firebaseapp.com",
@@ -185,7 +185,7 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
-let phoneVerified=false; let sentCode=''; let currentUser=null;
+let phoneVerified=false; let confirmationResult=null; let currentUser=null;
 let posts=[
   {id:1,user:'Melusi',handle:'@melusi_zw',time:'2h',avatar:'M',color:'linear-gradient(45deg,#ff6b00,#ff2d95)',title:'Gweru vibes 🔥',caption:'Gweru streets are different! Who is in Gweru today? #VAST #Zimbabwe',likes:124,liked:false,following:false,comments:18,earned:'$0.45'},
   {id:2,user:'Mai Shaun',handle:'@maishaun',time:'4h',avatar:'S',color:'linear-gradient(45deg,#7b2ff7,#00d4ff)',title:'Cooking in Harare 🍲',caption:'Sadza rezviyo recipe that will break the internet. Full video soon!',likes:342,liked:false,following:true,comments:56,earned:'$1.20'},
@@ -201,8 +201,131 @@ function getUsers(){ try{ return JSON.parse(localStorage.getItem('vast_users')||
 function saveUsers(u){ localStorage.setItem('vast_users', JSON.stringify(u)); }
 function setCurrentUser(name,username,email){ currentUser={name:name,username:username,email:email}; localStorage.setItem('vast_current',JSON.stringify(currentUser)); updateProfileUI(); }
 function updateProfileUI(){ if(!currentUser) return; document.getElementById('profileName').textContent=currentUser.name; document.getElementById('profileUser').textContent='@'+(currentUser.username||'vastuser')+' • Zimbabwe'; document.getElementById('profileAvatar').textContent=currentUser.name.charAt(0).toUpperCase(); document.getElementById('welcomeName').textContent=currentUser.name; }
+function cleanPhone(raw){
+  let p = raw.replace(/\s/g,'').replace(/^\+263/,'').replace(/^263/,'');
+  if(p.startsWith('0')) p = p.substring(1);
+  return p;
+}
+function setupRecaptcha(){
+  if(window.recaptchaVerifier) return window.recaptchaVerifier;
+  window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', { size:'invisible', callback: function(){ } });
+  return window.recaptchaVerifier;
+}
 function sendPhoneCode(){
-  let phone=document.getElementById('phone').value.trim();
-  if(!phone || phone.length < 7){alert('Please enter your Phone Number first, e.g. 771234567');return}
-  sentCode=Math.floor(100000 + Math.random()*900000).toString(); phoneVerified=false;
-  document.get
+  let raw = document.getElementById('phone').value.trim();
+  let phone = cleanPhone(raw);
+  if(!phone || phone.length < 9){ alert('Please enter Phone WITHOUT the 0 at start. Example: 786661982'); return; }
+  let full = '+263' + phone;
+  document.getElementById('verifyBox').classList.remove('hidden');
+  document.getElementById('codeSentMsg').textContent = '⏳ Sending real SMS to ' + full + ' via Firebase... (uses 1 of 10/day)';
+  try{
+    let verifier = setupRecaptcha();
+    auth.signInWithPhoneNumber(full, verifier).then(function(result){
+      confirmationResult = result; phoneVerified = false;
+      document.getElementById('codeSentMsg').textContent = '✅ Real SMS sent to ' + full + ' - Check your phone for 6-digit code!';
+      alert('✅ SMS sent to ' + full + '\nCheck your phone now for the 6-digit code from Firebase / Google.');
+    }).catch(function(error){
+      document.getElementById('codeSentMsg').textContent = '❌ ' + error.message;
+      if(error.code === 'auth/quota-exceeded'){ alert('❌ You used your 10 SMS for today. Firebase free quota is 10/day. Try again tomorrow, or use Google Sign Up instead.'); }
+      else if(error.code === 'auth/too-many-requests'){ alert('❌ Too many tries. Wait 5 minutes and try again.'); }
+      else if(error.code === 'auth/invalid-phone-number'){ alert('❌ Invalid number. Use WITHOUT 0: e.g. 786661982'); }
+      else if(error.code === 'auth/captcha-check-failed'){ alert('❌ reCAPTCHA failed. Refresh page (Ctrl+Shift+R) and try again.'); }
+      else { alert('SMS failed: ' + error.message + '\n\nMake sure: 1) Phone is Enabled in Firebase, 2) Domain sirmega01.github.io is in Authorized Domains'); }
+      window.recaptchaVerifier = null;
+    });
+  }catch(e){ alert('Error: ' + e.message); }
+}
+function verifyPhoneCode(){
+  let code = document.getElementById('verifyCode').value.trim();
+  if(!confirmationResult){ alert('Tap Send Verification Code first and wait for SMS'); return; }
+  if(code.length !== 6){ alert('Enter the 6-digit code from SMS'); return; }
+  confirmationResult.confirm(code).then(function(result){
+    phoneVerified = true;
+    document.getElementById('verifyStatus').textContent = '✅ Verified!';
+    document.getElementById('verifyStatus').style.color = '#009624';
+    alert('✅ Phone Verified with Firebase! Now tap Sign Up.');
+  }).catch(function(error){
+    phoneVerified = false;
+    document.getElementById('verifyStatus').textContent = '❌ Wrong code';
+    document.getElementById('verifyStatus').style.color = 'red';
+    alert('❌ Wrong code. Check SMS again and retype.');
+  });
+}
+function doSignup(){
+  let name=document.getElementById('fullName').value.trim(); let username=document.getElementById('username').value.trim(); let email=document.getElementById('email').value.trim().toLowerCase(); let phone=document.getElementById('phone').value.trim(); let p=document.getElementById('pass').value; let p2=document.getElementById('pass2').value;
+  if(!name){alert('Please enter Full Name');return}
+  if(!username){alert('Please enter Username');return}
+  if(!email || !email.includes('@')){alert('Please enter a valid Email');return}
+  if(!phone || cleanPhone(phone).length < 9){alert('Please enter a valid Phone Number WITHOUT 0');return}
+  if(!phoneVerified){ if(!confirm('Phone not verified yet with real SMS. Continue without verifying?')) return; }
+  if(p.length<4){alert('Password must be 4+ characters');return}
+  if(p!==p2){alert('Passwords do not match');return}
+  let users=getUsers(); if(users[email]){alert('This email already has an account. Please Log In.');go('login');return}
+  users[email]={name:name,username:username,email:email,phone:phone,pass:p,phoneVerified:phoneVerified}; saveUsers(users);
+  document.getElementById('confirmEmailText').textContent=email; setCurrentUser(name,username,email); go('checkGmail');
+}
+function doLogin(){
+  let email=document.getElementById('loginEmail').value.trim().toLowerCase(); let pass=document.getElementById('loginPass').value;
+  if(!email || !email.includes('@')){alert('Please enter a valid Email');return}
+  if(!pass || pass.length < 4){alert('Please enter your Password - 4+ characters');return}
+  let users=getUsers(); let user=users[email];
+  if(!user){alert('No account found for this email. Please Sign Up first.');return}
+  if(user.pass !== pass){alert('Wrong password. Try again or tap Forgot Password.');return}
+  setCurrentUser(user.name,user.username,email); if(navigator.vibrate) navigator.vibrate(80); goHome();
+}
+function forgotPass(){
+  let email=document.getElementById('loginEmail').value.trim().toLowerCase();
+  if(!email || !email.includes('@')){alert('Type your Email first, then tap Forgot Password');return}
+  let users=getUsers(); if(!users[email]){alert('No account found for '+email);return}
+  let newPass=prompt('Reset password for '+email+'\nEnter a new password (4+ characters):');
+  if(newPass && newPass.length>=4){ users[email].pass=newPass; saveUsers(users); alert('Password reset! Now Log In.'); }
+  else if(newPass){ alert('Password too short'); }
+}
+function socialLogin(provider){
+  let fbProvider;
+  if(provider==='Google'){ fbProvider=new firebase.auth.GoogleAuthProvider(); }
+  else if(provider==='Facebook'){ fbProvider=new firebase.auth.FacebookAuthProvider(); }
+  else if(provider==='Instagram'){ alert('Instagram login uses Facebook login (Meta owns Instagram).\n\nTapping Continue with Instagram will open Facebook login.'); fbProvider=new firebase.auth.FacebookAuthProvider(); }
+  auth.signInWithPopup(fbProvider).then((result)=>{
+    let user=result.user; let name=user.displayName||user.email.split('@')[0]; let username=(user.email||name).split('@')[0].toLowerCase().replace(/[^a-z0-9]/g,'');
+    setCurrentUser(name,username,user.email||''); alert('✅ Logged in with '+provider+' as '+name); goHome();
+  }).catch((error)=>{
+    if(error.code==='auth/operation-not-allowed'){ alert('❌ '+provider+' is NOT enabled yet!\n\nGo to Firebase Console → Authentication → Sign-in method → Enable '+provider+' → Save, then try again.'); }
+    else if(error.code==='auth/popup-blocked'){ alert('❌ Popup blocked. Allow popups for this site and try again.'); }
+    else if(error.code==='auth/unauthorized-domain'){ alert('❌ Domain not authorized.\n\nGo to Firebase → Authentication → Settings → Authorized domains → Add: sirmega01.github.io'); }
+    else { alert('Login failed: '+error.message); }
+  });
+}
+function renderFeed(){
+  let feed=document.getElementById('feed');
+  feed.innerHTML=posts.map(p=>`
+    <div class="post">
+      <div class="post-head"><div class="avatar" style="background:${p.color}">${p.avatar}</div><div><b>${p.user}</b><small>${p.handle} • ${p.time}</small></div><button class="follow-btn ${p.following?'following':''}" onclick="toggleFollow(${p.id},this)">${p.following?'Following ✓':'Follow'}</button></div>
+      <div class="video" style="background:${p.color}" onclick="playVideo('${p.title}')"><span class="earn">💰 Earn ${p.earned}</span><div class="play">▶</div><div>${p.title}</div><small style="font-weight:normal;opacity:.9">Tap to play</small></div>
+      <div class="post-actions"><span class="${p.liked?'liked':''}" onclick="toggleLike(${p.id},this)">❤️ ${p.likes}</span><span onclick="commentPost('${p.user}')">💬 ${p.comments}</span><span onclick="sharePost('${p.user}')">↗️ Share</span><span class="right">💰 ${p.earned}</span></div>
+      <div class="post-caption"><b>${p.user}</b> ${p.caption}</div>
+    </div>`).join('');
+}
+function toggleLike(id,el){ let p=posts.find(x=>x.id===id); p.liked=!p.liked; p.likes+=p.liked?1:-1; el.textContent='❤️ '+p.likes; el.classList.toggle('liked',p.liked); if(navigator.vibrate) navigator.vibrate(30); }
+function toggleFollow(id,btn){ let p=posts.find(x=>x.id===id); p.following=!p.following; btn.textContent=p.following?'Following ✓':'Follow'; btn.classList.toggle('following',p.following); }
+function commentPost(user){ let c=prompt('Comment on '+user+'\'s video:'); if(c) alert('✅ Comment posted: '+c); }
+function sharePost(user){ alert('🔗 Link copied! Share '+user+'\'s video on WhatsApp, Facebook, Instagram.'); }
+function playVideo(title){ alert('▶️ Playing: '+title+'\n\nVideo player will connect to Firebase Storage next. You earn while you watch!'); }
+function switchTab(el,label){ document.querySelectorAll('.tabs span').forEach(s=>s.classList.remove('active')); el.classList.add('active'); if(label==='Earn') alert('💰 Earn: Watch videos, get $0.01 per view, invite friends = $0.50 each.'); else renderFeed(); }
+function createPost(){ let t=document.getElementById('postText').value.trim(); if(!t){alert('Write something first');return} let name=currentUser?currentUser.name:'You'; let uname=currentUser?currentUser.username:'you'; posts.unshift({id:Date.now(),user:name,handle:'@'+uname,time:'Now',avatar:name.charAt(0).toUpperCase(),color:'linear-gradient(45deg,#4b00c8,#ff2d95)',title:t.substring(0,30),caption:t,likes:0,liked:false,following:true,comments:0,earned:'$0.00'}); document.getElementById('postText').value=''; alert('✅ Posted to VAST!'); goHome(); }
+function renderProfile(){
+  let grid=document.getElementById('profileGrid');
+  let mine=posts.filter(p=>currentUser && p.user===currentUser.name);
+  let items=mine.length?mine:[{title:'My first video',color:'linear-gradient(45deg,#7b2ff7,#ff2d95)'},{title:'Gweru vlog',color:'linear-gradient(45deg,#00c853,#00d4ff)'},{title:'VAST launch',color:'linear-gradient(45deg,#ff6b00,#ff2d95)'}];
+  grid.innerHTML=items.map(m=>`<div class="grid-item" style="background:${m.color}" onclick="playVideo('${m.title}')">▶ ${m.title}</div>`).join('');
+  document.getElementById('statPosts').textContent=items.length;
+}
+function editProfile(){ let n=prompt('New name:',currentUser?currentUser.name:''); if(n){ currentUser.name=n; setCurrentUser(n,currentUser.username,currentUser.email); renderProfile(); alert('✅ Profile updated'); } }
+function shareProfile(){ alert('🔗 Profile link copied: https://sirmega01.github.io/VAST-ZIMBABWE/vast.html @'+(currentUser?currentUser.username:'vast')); }
+function logout(){ if(confirm('Log out of VAST?')){ auth.signOut(); currentUser=null; localStorage.removeItem('vast_current'); go('login'); document.getElementById('bottomNav').classList.add('hidden'); } }
+auth.onAuthStateChanged((user)=>{ if(user){ let name=user.displayName||user.email.split('@')[0]; let username=(user.email||name).split('@')[0].toLowerCase().replace(/[^a-z0-9]/g,''); setCurrentUser(name,username,user.email||''); } });
+renderFeed();
+try{ let saved=JSON.parse(localStorage.getItem('vast_current')||'null'); if(saved){ currentUser=saved; updateProfileUI(); } }catch(e){}
+</script>
+</body>
+</html>
