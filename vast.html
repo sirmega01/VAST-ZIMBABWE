@@ -35,9 +35,23 @@ body{background:#1a004d;display:flex;justify-content:center;min-height:100vh;ove
 .input input::placeholder{color:#999}
 .btn{width:100%;background:linear-gradient(180deg,#7b2ff7,#4b00c8);color:#fff;border:0;padding:16px;border-radius:12px;font-size:18px;font-weight:bold;cursor:pointer;margin-top:4px}
 .btn:active{transform:scale(.98)}
+.btn-small{width:auto;padding:10px 14px;font-size:13px;border-radius:10px;white-space:nowrap}
+.btn-green{background:linear-gradient(180deg,#00c853,#009624)}
 .divider{display:flex;align-items:center;gap:12px;color:#777;margin:18px 0}
 .divider::before,.divider::after{content:'';flex:1;height:1px;background:#ddd}
-.google{width:100%;background:#fff;border:1px solid #ddd;padding:14px;border-radius:12px;font-size:16px;cursor:pointer;display:flex;justify-content:center;gap:10px;align-items:center}
+.social{width:100%;border:0;padding:14px;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer;display:flex;justify-content:center;gap:10px;align-items:center;margin-bottom:10px;color:#fff}
+.social:active{transform:scale(.98)}
+.google-btn{background:linear-gradient(180deg,#8b2ff7,#4b00c8);color:#fff;box-shadow:0 8px 20px rgba(123,47,247,.35)}
+.google-icon{width:24px;height:24px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#4285F4}
+.google-icon b:nth-child(1){color:#4285F4}
+.facebook-btn{background:#1877F2}
+.fb-icon{width:24px;height:24px;background:#fff;color:#1877F2;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
+.insta-btn{background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)}
+.ig-icon{width:24px;height:24px;border:2px solid #fff;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;position:relative}
+.ig-icon::after{content:'';width:6px;height:6px;border:2px solid #fff;border-radius:50%;position:absolute}
+.verify-box{background:#f1ebff;border:1.5px dashed #7b2ff7;border-radius:12px;padding:14px;margin-bottom:12px}
+.verify-box p{font-size:13px;color:#4b00c8;font-weight:bold;margin-bottom:8px}
+.code-sent{color:#009624;font-size:13px;font-weight:bold;margin-top:6px}
 .link{text-align:center;margin-top:18px;color:#333}
 .link a{color:#7b2ff7;font-weight:bold;cursor:pointer;text-decoration:none}
 .forgot{text-align:right;color:#7b2ff7;font-weight:bold;margin:-2px 0 14px;cursor:pointer}
@@ -50,7 +64,6 @@ body{background:#1a004d;display:flex;justify-content:center;min-height:100vh;ove
 .share-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee}
 .total{display:flex;justify-content:space-between;padding:10px 0;font-weight:bold;font-size:18px}
 .total span:last-child{color:#7b2ff7}
-small{color:#888}
 </style>
 </head>
 <body>
@@ -63,6 +76,7 @@ small{color:#888}
   <div class="loader"><div class="loader-bar"></div></div>
   <div class="splash-small">Tap anywhere to skip • Loading...</div>
 </div>
+
 <div id="login">
   <div class="logo-wrap">
     <img src="logo.jpeg" alt="" class="logo-img" onerror="tryNextLogo(this)">
@@ -78,10 +92,13 @@ small{color:#888}
     <div class="forgot" onclick="forgotPass()">Forgot Password?</div>
     <button class="btn" onclick="doLogin()">Log In</button>
     <div class="divider">OR</div>
-    <button class="google" onclick="googleLogin()">G Continue with Google</button>
+    <button class="social google-btn" onclick="googleLogin()"><span class="google-icon">G</span> Continue with Google</button>
+    <button class="social facebook-btn" onclick="facebookLogin()"><span class="fb-icon">f</span> Continue with Facebook</button>
+    <button class="social insta-btn" onclick="instagramLogin()"><span class="ig-icon">📷</span> Continue with Instagram</button>
     <p class="link">No account? <a onclick="go('signup')">Sign Up</a></p>
   </div>
 </div>
+
 <div id="signup" class="hidden">
   <div class="logo-wrap"><img src="logo.jpeg" alt="" class="logo-img" onerror="tryNextLogo(this)"><div class="logo-text logo-fallback" style="display:none"><span>V</span>AST</div></div>
   <div class="card">
@@ -91,14 +108,25 @@ small{color:#888}
     <div class="input"><span>@</span><input id="username" placeholder="Username - @username"></div>
     <div class="input"><span>✉️</span><input id="email" placeholder="Email"></div>
     <div class="input"><span>📱</span><input value="+263" style="width:55px"><input id="phone" placeholder="Phone Number"></div>
+    <button class="btn" style="margin-bottom:12px;background:linear-gradient(180deg,#00c853,#009624)" onclick="sendPhoneCode()">📩 Send Verification Code</button>
+    <div id="verifyBox" class="verify-box hidden">
+      <p>📱 We sent a 6-digit code to your phone. Enter it below:</p>
+      <div class="input" style="margin-bottom:8px"><span>🔢</span><input id="verifyCode" placeholder="Enter 6-digit code" maxlength="6" inputmode="numeric"></div>
+      <button class="btn btn-small" onclick="verifyPhoneCode()">Verify Code</button>
+      <span id="verifyStatus" style="font-size:13px;font-weight:bold;margin-left:8px"></span>
+      <div id="codeSentMsg" class="code-sent"></div>
+    </div>
     <div class="input"><span>🔒</span><input id="pass" type="password" placeholder="Password"><span onclick="toggle('pass')" style="cursor:pointer">👁️</span></div>
     <div class="input"><span>🔒</span><input id="pass2" type="password" placeholder="Confirm Password"><span onclick="toggle('pass2')" style="cursor:pointer">👁️</span></div>
     <button class="btn" onclick="doSignup()">Sign Up</button>
     <div class="divider">OR</div>
-    <button class="google" onclick="googleLogin()">G Continue with Google</button>
+    <button class="social google-btn" onclick="googleLogin()"><span class="google-icon">G</span> Sign up with Google</button>
+    <button class="social facebook-btn" onclick="facebookLogin()"><span class="fb-icon">f</span> Sign up with Facebook</button>
+    <button class="social insta-btn" onclick="instagramLogin()"><span class="ig-icon">📷</span> Sign up with Instagram</button>
     <p class="link">Already have an account? <a onclick="go('login')">Log In</a></p>
   </div>
 </div>
+
 <div id="checkGmail" class="hidden">
   <div class="logo-wrap"><img src="logo.jpeg" alt="" class="logo-img" onerror="tryNextLogo(this)"><div class="logo-text logo-fallback" style="display:none"><span>V</span>AST</div></div>
   <div class="card" style="text-align:center">
@@ -108,6 +136,7 @@ small{color:#888}
     <p class="link"><a onclick="go('login')">Back to Login</a></p>
   </div>
 </div>
+
 <div id="created" class="hidden">
   <div class="logo-wrap"><img src="logo.jpeg" alt="" class="logo-img" onerror="tryNextLogo(this)"><div class="logo-text logo-fallback" style="display:none"><span>V</span>AST</div></div>
   <div class="card">
@@ -133,6 +162,7 @@ small{color:#888}
 </div>
 </div>
 <script>
+let phoneVerified=false; let sentCode='';
 function tryNextLogo(img){
   let names=['logo.jpeg','logo.jpg','logo.png','logo.JPG','Logo.jpeg'];
   let cur=img.getAttribute('src');
@@ -151,6 +181,33 @@ function go(id){ ['login','signup','checkGmail','created'].forEach(s=>document.g
 function toggle(id){ let e=document.getElementById(id); e.type=e.type==='password'?'text':'password'; }
 function getUsers(){ try{ return JSON.parse(localStorage.getItem('vast_users')||'{}'); }catch(e){ return {}; } }
 function saveUsers(u){ localStorage.setItem('vast_users', JSON.stringify(u)); }
+function sendPhoneCode(){
+  let phone=document.getElementById('phone').value.trim();
+  if(!phone || phone.length < 7){alert('Please enter your Phone Number first, e.g. 771234567');return}
+  sentCode=Math.floor(100000 + Math.random()*900000).toString();
+  phoneVerified=false;
+  document.getElementById('verifyBox').classList.remove('hidden');
+  document.getElementById('verifyStatus').textContent='';
+  document.getElementById('verifyCode').value='';
+  document.getElementById('codeSentMsg').textContent='✅ Code sent to +263 '+phone+' - DEMO CODE: '+sentCode+' (In real app this comes by SMS)';
+  alert('VAST Verification Code sent to +263 '+phone+'\n\nYour code is: '+sentCode+'\n\nEnter it below to verify.');
+  if(navigator.vibrate) navigator.vibrate(80);
+}
+function verifyPhoneCode(){
+  let entered=document.getElementById('verifyCode').value.trim();
+  if(!sentCode){alert('Tap Send Verification Code first');return}
+  if(entered===sentCode){
+    phoneVerified=true;
+    document.getElementById('verifyStatus').textContent='✅ Verified!';
+    document.getElementById('verifyStatus').style.color='#009624';
+    alert('✅ Phone Verified! You can now Sign Up.');
+  } else {
+    phoneVerified=false;
+    document.getElementById('verifyStatus').textContent='❌ Wrong code';
+    document.getElementById('verifyStatus').style.color='red';
+    alert('❌ Wrong code. Try again. Your code is: '+sentCode);
+  }
+}
 function doSignup(){
   let name=document.getElementById('fullName').value.trim();
   let username=document.getElementById('username').value.trim();
@@ -161,11 +218,12 @@ function doSignup(){
   if(!username){alert('Please enter Username');return}
   if(!email || !email.includes('@')){alert('Please enter a valid Email');return}
   if(!phone || phone.length < 7){alert('Please enter a valid Phone Number');return}
+  if(!phoneVerified){ if(!confirm('Phone not verified yet. Do you want to continue without verifying? Tap OK to continue, Cancel to verify first.')) return; }
   if(p.length<4){alert('Password must be 4+ characters');return}
   if(p!==p2){alert('Passwords do not match');return}
   let users=getUsers();
   if(users[email]){alert('This email already has an account. Please Log In.');go('login');return}
-  users[email]={name:name, username:username, email:email, phone:phone, pass:p};
+  users[email]={name:name, username:username, email:email, phone:phone, pass:p, phoneVerified:phoneVerified};
   saveUsers(users);
   document.getElementById('confirmEmailText').textContent=email;
   document.getElementById('welcomeName').textContent=name;
@@ -193,7 +251,9 @@ function forgotPass(){
   if(newPass && newPass.length>=4){ users[email].pass=newPass; saveUsers(users); alert('Password reset! Now Log In with your new password.'); }
   else if(newPass){ alert('Password too short'); }
 }
-function googleLogin(){ alert('Google Login will be connected with Firebase next. For now, please Sign Up with Email.'); }
+function googleLogin(){ alert('Google Login will be connected with Firebase next. For now, please Sign Up with Email or Phone.'); }
+function facebookLogin(){ alert('Facebook Login will be connected with Facebook SDK next. For now, please Sign Up with Email or Phone.'); }
+function instagramLogin(){ alert('Instagram Login will be connected with Instagram API next. For now, please Sign Up with Email or Phone.'); }
 </script>
 </body>
 </html>
