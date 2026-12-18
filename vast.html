@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VAST - Prototype</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
+body{background:#1a004d;display:flex;justify-content:center;min-height:100vh}
+.phone{width:100%;max-width:420px;background:linear-gradient(180deg,#2b00a8,#4b00e0,#6a00ff);min-height:100vh;padding:28px 16px 20px}
+.logo{text-align:center;color:#fff;margin:18px 0 28px}
+.logo h1{font-size:64px;letter-spacing:-2px;line-height:1}
+.logo h1 span{position:relative}
+.logo h1 span::after{content:'▶';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;color:#4b00e0}
+.logo p{letter-spacing:8px;font-size:14px;margin-top:4px;opacity:.9}
+.card{background:#fff;border-radius:28px;padding:28px 20px;box-shadow:0 20px 40px rgba(0,0,0,.3)}
+.card h2{font-size:34px;color:#0f0a2e}
+.card .sub{color:#6b6b7a;margin:6px 0 22px}
+.input{display:flex;align-items:center;gap:10px;background:#f3f3f7;border-radius:12px;padding:14px 12px;margin-bottom:12px}
+.input span{font-size:18px}
+.input input{border:0;outline:0;background:transparent;width:100%;font-size:16px}
+.btn{width:100%;background:linear-gradient(180deg,#7b2ff7,#4b00c8);color:#fff;border:0;padding:16px;border-radius:12px;font-size:18px;font-weight:bold;cursor:pointer;margin-top:4px}
+.btn:active{transform:scale(.98)}
+.divider{display:flex;align-items:center;gap:12px;color:#777;margin:18px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#ddd}
+.google{width:100%;background:#fff;border:1px solid #ddd;padding:14px;border-radius:12px;font-size:16px;cursor:pointer;display:flex;justify-content:center;gap:10px;align-items:center}
+.link{text-align:center;margin-top:18px;color:#333}
+.link a{color:#7b2ff7;font-weight:bold;cursor:pointer;text-decoration:none}
+.forgot{text-align:right;color:#7b2ff7;font-weight:bold;margin:-2px 0 14px;cursor:pointer}
+.hidden{display:none}
+.check{width:72px;height:72px;background:#7b2ff7;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:36px;margin:0 auto 16px;box-shadow:0 0 0 10px #e9dcff}
+.center{text-align:center}
+.msg{background:#f1ebff;padding:14px;border-radius:12px;text-align:left;margin:16px 0;line-height:1.5}
+.share{margin:10px 0}
+.share h3{font-size:20px;margin-bottom:8px}
+.share-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee}
+.total{display:flex;justify-content:space-between;padding:10px 0;font-weight:bold;font-size:18px}
+.total span:last-child{color:#7b2ff7}
+small{color:#888}
+</style>
+</head>
+<body>
+<div class="phone">
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="logo"><h1><span>V</span>AST</h1><p>ZIMBABWE</p></div>
+  <div class="card">
+    <h2>Welcome back</h2>
+    <p class="sub">Log in to VAST</p>
+    <div class="input"><span>✉️</span><input placeholder="Email"></div>
+    <div class="input"><span>📱</span><input value="+263" style="width:55px"><input placeholder="Phone Number"></div>
+    <div class="input"><span>🔒</span><input id="loginPass" type="password" placeholder="Password"><span onclick="toggle('loginPass')" style="cursor:pointer">👁️</span></div>
+    <div class="forgot" onclick="alert('Password reset link sent')">Forgot Password?</div>
+    <button class="btn" onclick="go('created')">Log In</button>
+    <div class="divider">OR</div>
+    <button class="google" onclick="go('created')">G Continue with Google</button>
+    <p class="link">No account? <a onclick="go('signup')">Sign Up</a></p>
+  </div>
+</div>
+
+<!-- SIGN UP -->
+<div id="signup" class="hidden">
+  <div class="logo"><h1><span>V</span>AST</h1></div>
+  <div class="card">
+    <h2>Create Account</h2>
+    <p class="sub">Join VAST</p>
+    <div class="input"><span>👤</span><input id="fullName" placeholder="Full Name"></div>
+    <div class="input"><span>@</span><input placeholder="Username - @username"></div>
+    <div class="input"><span>✉️</span><input id="email" placeholder="Email"></div>
+    <div class="input"><span>📱</span><input value="+263" style="width:55px"><input id="phone" placeholder="Phone Number"></div>
+    <div class="input"><span>🔒</span><input id="pass" type="password" placeholder="Password"><span onclick="toggle('pass')" style="cursor:pointer">👁️</span></div>
+    <div class="input"><span>🔒</span><input id="pass2" type="password" placeholder="Confirm Password"><span onclick="toggle('pass2')" style="cursor:pointer">👁️</span></div>
+    <button class="btn" onclick="doSignup()">Sign Up</button>
+    <div class="divider">OR</div>
+    <button class="google" onclick="go('created')">G Continue with Google</button>
+    <p class="link">Already have an account? <a onclick="go('login')">Log In</a></p>
+  </div>
+</div>
+
+<!-- CHECK GMAIL -->
+<div id="checkGmail" class="hidden">
+  <div class="logo"><h1><span>V</span>AST</h1></div>
+  <div class="card" style="text-align:center">
+    <h2>Check your Gmail 📧</h2>
+    <p style="margin:12px 0">We sent a confirmation link to your Gmail from <b>VAST</b>. Open Gmail, tap the link, then come back here.</p>
+    <button class="btn" onclick="go('created')">I Confirmed - Continue</button>
+  </div>
+</div>
+
+<!-- ACCOUNT CREATED -->
+<div id="created" class="hidden">
+  <div class="logo"><h1><span>V</span>AST</h1></div>
+  <div class="card">
+    <div class="check">✓</div>
+    <h2 class="center">Account Created!</h2>
+    <p class="sub center">Welcome to VAST</p>
+    <div class="msg">To the dear shareholders imi varikuverenga this message. Chiitai serious veduwee</div>
+    <div class="share">
+      <h3>Shareholders</h3>
+      <div class="share-row"><span>• Mai Shaun</span><b>30%</b></div>
+      <div class="share-row"><span>• Sir / Mudzidzisi</span><b>61.6%</b></div>
+      <div class="share-row"><span>• Melusi</span><b>6.28%</b></div>
+      <div class="share-row"><span>• Tanatswa</span><b>0.63%</b></div>
+      <div class="share-row"><span>• Beyonce</span><b>0.50%</b></div>
+      <div class="share-row"><span>• Mrs G</span><b>0.50%</b></div>
+      <div class="share-row"><span>• Tavonga</span><b>0.25%</b></div>
+      <div class="share-row"><span>• Tamutswa</span><b>0.12%</b></div>
+      <div class="share-row"><span>• Tatenda</span><b>0.12%</b></div>
+      <div class="total"><span>Total</span><span>100%</span></div>
+    </div>
+    <button class="btn" onclick="go('login')">Continue to VAST</button>
+    <p class="center" style="margin-top:10px"><small>Shareholder screen is for your team only. Hide it for normal users later.</small></p>
+  </div>
+</div>
+
+</div>
+<script>
+function go(id){
+  ['login','signup','checkGmail','created'].forEach(s=>document.getElementById(s).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+function toggle(id){
+  let e=document.getElementById(id);
+  e.type=e.type==='password'?'text':'password';
+}
+function doSignup(){
+  let n=document.getElementById('fullName').value;
+  let p=document.getElementById('pass').value;
+  let p2=document.getElementById('pass2').value;
+  if(!n){alert('Please enter Full Name');return}
+  if(p!==p2){alert('Passwords do not match');return}
+  if(p.length<4){alert('Password must be 4+ characters');return}
+  go('checkGmail');
+}
+</script>
+</body>
+</html>
