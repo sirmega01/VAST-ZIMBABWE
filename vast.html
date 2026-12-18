@@ -48,14 +48,15 @@ small{color:#888}
   <div class="card">
     <h2>Welcome back</h2>
     <p class="sub">Log in to VAST</p>
-    <div class="input"><span>✉️</span><input placeholder="Email"></div>
-    <div class="input"><span>📱</span><input value="+263" style="width:55px"><input placeholder="Phone Number"></div>
+    <div class="input"><span>✉️</span><input id="loginEmail" placeholder="Email"></div>
+    <div class="input"><span>📱</span><input value="+263" style="width:55px"><input id="loginPhone" placeholder="Phone Number"></div>
     <div class="input"><span>🔒</span><input id="loginPass" type="password" placeholder="Password"><span onclick="toggle('loginPass')" style="cursor:pointer">👁️</span></div>
-    <div class="forgot" onclick="alert('Password reset link sent')">Forgot Password?</div>
-    <button class="btn" onclick="go('created')">Log In</button>
+    <div class="forgot" onclick="forgotPass()">Forgot Password?</div>
+    <button class="btn" onclick="doLogin()">Log In</button>
     <div class="divider">OR</div>
-    <button class="google" onclick="go('created')">G Continue with Google</button>
+    <button class="google" onclick="googleLogin()">G Continue with Google</button>
     <p class="link">No account? <a onclick="go('signup')">Sign Up</a></p>
+    <p class="center" style="margin-top:12px"><small id="loginHint"></small></p>
   </div>
 </div>
 
@@ -66,14 +67,14 @@ small{color:#888}
     <h2>Create Account</h2>
     <p class="sub">Join VAST</p>
     <div class="input"><span>👤</span><input id="fullName" placeholder="Full Name"></div>
-    <div class="input"><span>@</span><input placeholder="Username - @username"></div>
+    <div class="input"><span>@</span><input id="username" placeholder="Username - @username"></div>
     <div class="input"><span>✉️</span><input id="email" placeholder="Email"></div>
     <div class="input"><span>📱</span><input value="+263" style="width:55px"><input id="phone" placeholder="Phone Number"></div>
     <div class="input"><span>🔒</span><input id="pass" type="password" placeholder="Password"><span onclick="toggle('pass')" style="cursor:pointer">👁️</span></div>
     <div class="input"><span>🔒</span><input id="pass2" type="password" placeholder="Confirm Password"><span onclick="toggle('pass2')" style="cursor:pointer">👁️</span></div>
     <button class="btn" onclick="doSignup()">Sign Up</button>
     <div class="divider">OR</div>
-    <button class="google" onclick="go('created')">G Continue with Google</button>
+    <button class="google" onclick="googleLogin()">G Continue with Google</button>
     <p class="link">Already have an account? <a onclick="go('login')">Log In</a></p>
   </div>
 </div>
@@ -83,8 +84,10 @@ small{color:#888}
   <div class="logo"><h1><span>V</span>AST</h1></div>
   <div class="card" style="text-align:center">
     <h2>Check your Gmail 📧</h2>
-    <p style="margin:12px 0">We sent a confirmation link to your Gmail from <b>VAST</b>. Open Gmail, tap the link, then come back here.</p>
+    <p style="margin:12px 0">We sent a confirmation link to <b id="confirmEmailText">your Gmail</b> from <b>VAST</b>. Open Gmail, tap the link, then come back here.</p>
+    <p style="margin-bottom:12px"><small>Demo: In this prototype we don't send a real email yet. Firebase will send the real one.</small></p>
     <button class="btn" onclick="go('created')">I Confirmed - Continue</button>
+    <p class="link"><a onclick="go('login')">Back to Login</a></p>
   </div>
 </div>
 
@@ -94,7 +97,7 @@ small{color:#888}
   <div class="card">
     <div class="check">✓</div>
     <h2 class="center">Account Created!</h2>
-    <p class="sub center">Welcome to VAST</p>
+    <p class="sub center">Welcome to VAST <span id="welcomeName"></span></p>
     <div class="msg">To the dear shareholders imi varikuverenga this message. Chiitai serious veduwee</div>
     <div class="share">
       <h3>Shareholders</h3>
@@ -125,14 +128,72 @@ function toggle(id){
   let e=document.getElementById(id);
   e.type=e.type==='password'?'text':'password';
 }
+function getUsers(){
+  try{ return JSON.parse(localStorage.getItem('vast_users')||'{}'); }catch(e){ return {}; }
+}
+function saveUsers(u){ localStorage.setItem('vast_users', JSON.stringify(u)); }
+
 function doSignup(){
-  let n=document.getElementById('fullName').value;
+  let name=document.getElementById('fullName').value.trim();
+  let username=document.getElementById('username').value.trim();
+  let email=document.getElementById('email').value.trim().toLowerCase();
+  let phone=document.getElementById('phone').value.trim();
   let p=document.getElementById('pass').value;
   let p2=document.getElementById('pass2').value;
-  if(!n){alert('Please enter Full Name');return}
-  if(p!==p2){alert('Passwords do not match');return}
+  if(!name){alert('Please enter Full Name');return}
+  if(!username){alert('Please enter Username');return}
+  if(!email || !email.includes('@')){alert('Please enter a valid Email');return}
+  if(!phone || phone.length < 7){alert('Please enter a valid Phone Number');return}
   if(p.length<4){alert('Password must be 4+ characters');return}
+  if(p!==p2){alert('Passwords do not match');return}
+  let users=getUsers();
+  if(users[email]){alert('This email already has an account. Please Log In.');go('login');return}
+  users[email]={name:name, username:username, email:email, phone:phone, pass:p};
+  saveUsers(users);
+  localStorage.setItem('vast_last_email', email);
+  document.getElementById('confirmEmailText').textContent=email;
+  document.getElementById('welcomeName').textContent=name;
   go('checkGmail');
+}
+
+function doLogin(){
+  let email=document.getElementById('loginEmail').value.trim().toLowerCase();
+  let phone=document.getElementById('loginPhone').value.trim();
+  let pass=document.getElementById('loginPass').value;
+  if(!email || !email.includes('@')){alert('Please enter a valid Email');return}
+  if(!pass || pass.length < 4){alert('Please enter your Password - 4+ characters');return}
+  let users=getUsers();
+  let user=users[email];
+  if(!user){
+    alert('No account found for this email. Please Sign Up first.');
+    document.getElementById('loginHint').textContent='No account for '+email+' — please Sign Up';
+    return;
+  }
+  if(user.pass !== pass){
+    alert('Wrong password for this email. Try again or tap Forgot Password.');
+    return;
+  }
+  document.getElementById('welcomeName').textContent=user.name;
+  alert('Login OK - Welcome back '+user.name+'!');
+  go('created');
+}
+
+function forgotPass(){
+  let email=document.getElementById('loginEmail').value.trim().toLowerCase();
+  if(!email || !email.includes('@')){alert('Type your Email first, then tap Forgot Password');return}
+  let users=getUsers();
+  if(!users[email]){alert('No account found for '+email);return}
+  let newPass=prompt('Reset password for '+email+'\nEnter a new password (4+ characters):');
+  if(newPass && newPass.length>=4){
+    users[email].pass=newPass;
+    saveUsers(users);
+    alert('Password reset! Now Log In with your new password.');
+  } else if(newPass){
+    alert('Password too short');
+  }
+}
+function googleLogin(){
+  alert('Google Login will be connected with Firebase next. For now, please Sign Up with Email.');
 }
 </script>
 </body>
