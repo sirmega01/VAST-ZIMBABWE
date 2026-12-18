@@ -3,11 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VAST - Prototype</title>
+<title>VAST - Zimbabwe</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
-body{background:#1a004d;display:flex;justify-content:center;min-height:100vh}
-.phone{width:100%;max-width:420px;background:linear-gradient(180deg,#2b00a8,#4b00e0,#6a00ff);min-height:100vh;padding:28px 16px 20px}
+body{background:#1a004d;display:flex;justify-content:center;min-height:100vh;overflow-x:hidden}
+.phone{width:100%;max-width:420px;background:linear-gradient(180deg,#2b00a8,#4b00e0,#6a00ff);min-height:100vh;padding:28px 16px 20px;position:relative;overflow:hidden}
+#splash{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%, #6a00ff 0%, #2b00a8 45%, #15003d 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;text-align:center;padding:20px;transition:opacity .6s ease, visibility .6s}
+#splash.hide{opacity:0;visibility:hidden}
+.splash-glow{position:absolute;width:280px;height:280px;background:#a86bff;border-radius:50%;filter:blur(70px);opacity:.55;animation:glowPulse 2s ease-in-out infinite}
+@keyframes glowPulse{0%,100%{transform:scale(1);opacity:.45}50%{transform:scale(1.2);opacity:.7}}
+.splash-logo{position:relative;z-index:2}
+.splash-logo h1{font-size:88px;letter-spacing:-4px;line-height:1;color:#fff;text-shadow:0 0 30px rgba(255,255,255,.6),0 0 60px #a86bff;animation:logoPop 1s ease forwards}
+.splash-logo h1 span{position:relative;display:inline-block}
+.splash-logo h1 span::after{content:'▶';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:28px;color:#4b00e0}
+@keyframes logoPop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
+.splash-zw{color:#fff;letter-spacing:14px;font-size:16px;margin-top:6px;animation:slideIn 1s .4s ease both;padding-left:14px}
+@keyframes slideIn{from{opacity:0;letter-spacing:30px}to{opacity:1;letter-spacing:14px}}
+.splash-tag{color:#e9dcff;margin-top:22px;font-size:16px;animation:fadeUp 1s .8s ease both}
+.splash-welcome{color:#fff;font-size:22px;font-weight:bold;margin-top:8px;animation:fadeUp 1s 1s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.loader{width:200px;height:6px;background:rgba(255,255,255,.25);border-radius:99px;margin-top:28px;overflow:hidden;position:relative;z-index:2}
+.loader-bar{height:100%;width:0%;background:#fff;border-radius:99px;box-shadow:0 0 12px #fff;animation:load 2.4s .3s ease forwards}
+@keyframes load{to{width:100%}}
+.splash-small{color:rgba(255,255,255,.7);font-size:12px;margin-top:18px;position:relative;z-index:2}
+.sound-btn{margin-top:14px;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);padding:8px 16px;border-radius:99px;font-size:13px;cursor:pointer;position:relative;z-index:3}
+.splash-dots{position:absolute;inset:0;z-index:1}
+.splash-dots i{position:absolute;width:6px;height:6px;background:#fff;border-radius:50%;opacity:.5;animation:floatUp 3s ease-in-out infinite}
+.splash-dots i:nth-child(1){left:20%;top:70%;animation-delay:0s}
+.splash-dots i:nth-child(2){left:75%;top:65%;animation-delay:.5s}
+.splash-dots i:nth-child(3){left:85%;top:30%;animation-delay:1s}
+.splash-dots i:nth-child(4){left:12%;top:30%;animation-delay:1.2s}
+.splash-dots i:nth-child(5){left:50%;top:85%;animation-delay:.8s}
+@keyframes floatUp{0%,100%{transform:translateY(0);opacity:.3}50%{transform:translateY(-18px);opacity:.9}}
 .logo{text-align:center;color:#fff;margin:18px 0 28px}
 .logo h1{font-size:64px;letter-spacing:-2px;line-height:1}
 .logo h1 span{position:relative}
@@ -41,6 +68,19 @@ small{color:#888}
 </head>
 <body>
 <div class="phone">
+
+<!-- SPLASH -->
+<div id="splash" onclick="tapSplash()">
+  <div class="splash-glow"></div>
+  <div class="splash-dots"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="splash-logo"><h1><span>V</span>AST</h1></div>
+  <div class="splash-zw">ZIMBABWE</div>
+  <div class="splash-tag">Create • Watch • Earn</div>
+  <div class="splash-welcome">Welcome to VAST</div>
+  <div class="loader"><div class="loader-bar"></div></div>
+  <button class="sound-btn" id="soundBtn" onclick="event.stopPropagation(); enableSound()">🔊 Tap for Sound</button>
+  <div class="splash-small">Tap anywhere to skip • Loading...</div>
+</div>
 
 <!-- LOGIN -->
 <div id="login">
@@ -119,20 +159,46 @@ small{color:#888}
 
 </div>
 <script>
+let soundOn=false;
+let audioCtx=null;
+function enableSound(){
+  soundOn=true;
+  document.getElementById('soundBtn').textContent='🔊 Sound ON';
+  playChime();
+  if(navigator.vibrate) navigator.vibrate(50);
+}
+function playChime(){
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    let t=audioCtx.currentTime;
+    [523.25, 783.99].forEach((f,i)=>{
+      let o=audioCtx.createOscillator(); let g=audioCtx.createGain();
+      o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0, t+i*0.15);
+      g.gain.linearRampToValueAtTime(0.18, t+i*0.15+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t+i*0.15+0.5);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t+i*0.15); o.stop(t+i*0.15+0.55);
+    });
+  }catch(e){}
+}
+function hideSplash(){
+  let s=document.getElementById('splash');
+  if(s.classList.contains('hide')) return;
+  s.classList.add('hide');
+  if(navigator.vibrate) navigator.vibrate([60,40,60]);
+  if(soundOn) playChime();
+}
+function tapSplash(){ if(!soundOn) enableSound(); hideSplash(); }
+setTimeout(hideSplash, 2800);
 function go(id){
   ['login','signup','checkGmail','created'].forEach(s=>document.getElementById(s).classList.add('hidden'));
   document.getElementById(id).classList.remove('hidden');
   window.scrollTo(0,0);
 }
-function toggle(id){
-  let e=document.getElementById(id);
-  e.type=e.type==='password'?'text':'password';
-}
-function getUsers(){
-  try{ return JSON.parse(localStorage.getItem('vast_users')||'{}'); }catch(e){ return {}; }
-}
+function toggle(id){ let e=document.getElementById(id); e.type=e.type==='password'?'text':'password'; }
+function getUsers(){ try{ return JSON.parse(localStorage.getItem('vast_users')||'{}'); }catch(e){ return {}; } }
 function saveUsers(u){ localStorage.setItem('vast_users', JSON.stringify(u)); }
-
 function doSignup(){
   let name=document.getElementById('fullName').value.trim();
   let username=document.getElementById('username').value.trim();
@@ -150,51 +216,34 @@ function doSignup(){
   if(users[email]){alert('This email already has an account. Please Log In.');go('login');return}
   users[email]={name:name, username:username, email:email, phone:phone, pass:p};
   saveUsers(users);
-  localStorage.setItem('vast_last_email', email);
   document.getElementById('confirmEmailText').textContent=email;
   document.getElementById('welcomeName').textContent=name;
   go('checkGmail');
 }
-
 function doLogin(){
   let email=document.getElementById('loginEmail').value.trim().toLowerCase();
-  let phone=document.getElementById('loginPhone').value.trim();
   let pass=document.getElementById('loginPass').value;
   if(!email || !email.includes('@')){alert('Please enter a valid Email');return}
   if(!pass || pass.length < 4){alert('Please enter your Password - 4+ characters');return}
   let users=getUsers();
   let user=users[email];
-  if(!user){
-    alert('No account found for this email. Please Sign Up first.');
-    document.getElementById('loginHint').textContent='No account for '+email+' — please Sign Up';
-    return;
-  }
-  if(user.pass !== pass){
-    alert('Wrong password for this email. Try again or tap Forgot Password.');
-    return;
-  }
+  if(!user){alert('No account found for this email. Please Sign Up first.');return}
+  if(user.pass !== pass){alert('Wrong password for this email. Try again or tap Forgot Password.');return}
   document.getElementById('welcomeName').textContent=user.name;
+  if(navigator.vibrate) navigator.vibrate(80);
   alert('Login OK - Welcome back '+user.name+'!');
   go('created');
 }
-
 function forgotPass(){
   let email=document.getElementById('loginEmail').value.trim().toLowerCase();
   if(!email || !email.includes('@')){alert('Type your Email first, then tap Forgot Password');return}
   let users=getUsers();
   if(!users[email]){alert('No account found for '+email);return}
   let newPass=prompt('Reset password for '+email+'\nEnter a new password (4+ characters):');
-  if(newPass && newPass.length>=4){
-    users[email].pass=newPass;
-    saveUsers(users);
-    alert('Password reset! Now Log In with your new password.');
-  } else if(newPass){
-    alert('Password too short');
-  }
+  if(newPass && newPass.length>=4){ users[email].pass=newPass; saveUsers(users); alert('Password reset! Now Log In with your new password.'); }
+  else if(newPass){ alert('Password too short'); }
 }
-function googleLogin(){
-  alert('Google Login will be connected with Firebase next. For now, please Sign Up with Email.');
-}
+function googleLogin(){ alert('Google Login will be connected with Firebase next. For now, please Sign Up with Email.'); }
 </script>
 </body>
 </html>
